@@ -2442,6 +2442,35 @@ body.dark.pw-project #view-pw .pw-web-player {
   }
 }
 </style>
+
+<style id="cami-mobile-hero-collage">
+/* Mobile only: reserve real space below the introduction for the floating cards. */
+@media (max-width: 739px) {
+  #view-home .studio-hero {
+    height: auto!important;
+    min-height: 0!important;
+    padding: 210px 5% 0!important;
+  }
+  #view-home .studio-hero-copy {
+    position: relative!important;
+    top: auto!important;
+    left: auto!important;
+    width: 100%;
+    max-width: none!important;
+  }
+  #view-home .studio-float-layer {
+    width: 100%;
+    margin-top: 38px;
+    height: calc(54.74vw + 24px);
+  }
+}
+@media (max-width: 650px) {
+  #view-home .studio-hero { padding-top: 234px!important; }
+}
+@media (max-width: 739px) and (prefers-reduced-motion: reduce) {
+  #view-home .studio-float-layer { display: none; }
+}
+</style>
 </head><body class="home-page">
 <div id="view-home">
 <header class="topnav studio-topnav">
@@ -2981,9 +3010,13 @@ function render(){
    if(progress>.998){el.style.display='none';card.style.opacity='1';card.style.transform='none';return;}
    el.style.display='block';
    const s=starts[i];
-   const sw=W*s[2]*(small?1.43:1.22),sh=sw*.78;
-   const startX=small?(W*(.14+(i%3)*.29)-sw*.24):(W*s[0]-sw*.5);
-   const startY=small?(H*(.60+Math.floor(i/3)*.145)):(H*s[1]);
+   // On mobile, the collage follows the real end of the introduction.
+   // Desktop retains its original dimensions and viewport-based positioning.
+   const mobileCenters=[.19,.50,.81,.32,.68];
+   const mobileWidths=[.29,.28,.29,.33,.32];
+   const sw=small?W*(mobileWidths[i]||.29):W*s[2]*1.22,sh=sw*.78;
+   const startX=small?W*(mobileCenters[i]||.50)-sw*.5:W*s[0]-sw*.5;
+   const startY=small?layer.getBoundingClientRect().top+(i<3?0:W*.29+9)+(i===1?-5:i===2?4:0):H*s[1];
    const wobble=reduced?0:Math.sin(performance.now()/2050+i*1.32)*6*(1-progress);
    const movement=ease(progress);
    el.style.width=mix(sw,to.width,movement)+'px';
